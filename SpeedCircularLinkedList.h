@@ -185,6 +185,8 @@ private:
                     cur = cur->fast_search_list[k];
                 }
             }
+            // After the jumps, cur->bound < code.
+            // The next node might be the target.
             if (cur->bound < code) {
                 cur = cur->next;
             }
@@ -196,6 +198,9 @@ private:
                 cur = cur->next;
             }
         }
+        // Final check: if code is still greater than cur->bound, it must be in the next node.
+        // This can happen if code > last node's bound, but the problem says code < b_prime.
+        // And last node's bound is b_prime.
         return cur;
     }
 };
