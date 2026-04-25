@@ -179,28 +179,22 @@ private:
         
         Node* cur = head;
         int fs_size = log2(list_size);
-        if (fs_size > 0) {
-            for (int k = fs_size - 1; k >= 0; --k) {
-                while (cur->fast_search_list[k]->bound < code && cur->fast_search_list[k]->bound > cur->bound) {
-                    cur = cur->fast_search_list[k];
+        for (int k = fs_size - 1; k >= 0; --k) {
+            while (true) {
+                Node* next_node = cur->fast_search_list[k];
+                if (next_node->bound < code && next_node->bound > cur->bound) {
+                    cur = next_node;
+                } else {
+                    break;
                 }
             }
-            // After the jumps, cur->bound < code.
-            // The next node might be the target.
-            if (cur->bound < code) {
-                cur = cur->next;
-            }
-        } else {
-            while (cur->next != head && cur->next->bound < code) {
-                cur = cur->next;
-            }
-            if (cur->bound < code) {
-                cur = cur->next;
-            }
         }
-        // Final check: if code is still greater than cur->bound, it must be in the next node.
-        // This can happen if code > last node's bound, but the problem says code < b_prime.
-        // And last node's bound is b_prime.
+        // Now cur->bound < code, and cur->next->bound >= code (unless wrap around)
+        // Since code > head->bound and code < b_prime, the target node is not head.
+        // So we don't wrap around.
+        if (cur->bound < code) {
+            cur = cur->next;
+        }
         return cur;
     }
 };
